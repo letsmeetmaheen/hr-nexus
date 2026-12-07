@@ -1,0 +1,14 @@
+{
+  "title": "HR NEXUS",
+  "description": "Manage the employee lifecycle in one platform with tools for HR, finance, recruiters, managers, and employees to streamline people operations and workforce decisions.",
+  "icons": {
+    "icon": "/favicon.svg"
+  },
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

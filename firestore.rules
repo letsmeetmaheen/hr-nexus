@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isMember(orgId) {
+      return signedIn() && profile().organizationId == orgId;
+    }
+
+    function isHr(orgId) {
+      return isMember(orgId) && profile().role in ['admin', 'hr'];
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (
+        request.auth.uid == uid ||
+        (resource.data.organizationId == 'hr-nexus' && profile().role in ['admin', 'hr'])
+      );
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.organizationId == 'hr-nexus'
+        && request.resource.data.role == 'employee';
+      allow update, delete: if signedIn()
+        && profile().organizationId == 'hr-nexus'
+        && profile().role == 'admin';
+    }
+
+    match /organizations/{orgId}/employees/{employeeId} {
+      allow read, create, update, delete: if isHr(orgId);
+    }
+
+    match /organizations/{orgId}/leaveRequests/{requestId} {
+      allow read: if isMember(orgId) &&
+        (isHr(orgId) || resource.data.uid == request.auth.uid);
+      allow create: if isMember(orgId)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update: if isHr(orgId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['approved', 'rejected'];
+      allow delete: if isHr(orgId);
+    }
+
+    match /organizations/{orgId}/modules/{moduleId}/records/{recordId} {
+      allow read, create, update, delete: if isHr(orgId);
+    }
+  }
+}
