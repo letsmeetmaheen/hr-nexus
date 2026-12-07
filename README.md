@@ -2,6 +2,10 @@
 
 HR NEXUS is a React-based HR management app prototype. It combines Firebase authentication and Firestore-backed HR workflows with sample data, CSV exchange, PDF reports, and an optional Gemini-powered HR assistant.
 
+## Live demo
+
+Visit the production app: [HR NEXUS](https://hr-nexus-alpha.vercel.app).
+
 ## Features
 
 - Sign in with Firebase Authentication, including Google sign-in when enabled in Firebase.
